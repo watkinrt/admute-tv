@@ -15,7 +15,9 @@ data class MediaSessionSnapshot(
     val durationMs: Long,
     val title: String?,
     val subtitle: String?,
-    val timestampMs: Long
+    val timestampMs: Long,
+    /** `PlaybackState.getPlaybackSpeed()`; Prime Video reports 0 during ads and 1 during content. */
+    val playbackSpeed: Float = 1f
 )
 
 /**
@@ -327,6 +329,9 @@ class MediaSessionAdDetector(private val matcherProvider: () -> AdMatcher? = { n
     }
 
     private fun adReason(st: SessionState, s: MediaSessionSnapshot): String? {
+        // Prime Video ads (including pre-rolls): not seekable and "playing" at speed 0. Requiring speed 0
+        // keeps non-seekable playback at normal speed (possibly live channels) from being muted.
+        if (s.packageName == PRIME_VIDEO_PACKAGE && s.playbackSpeed == 0f) return REASON_PRIME_AD
         val metadataMatch = metadataMatch(s)
         // A replacement session that opens on a live stream is content, not the rest of the pod.
         if (st.inheritedPod && looksLikeLive(s, metadataMatch)) return null
@@ -420,6 +425,9 @@ class MediaSessionAdDetector(private val matcherProvider: () -> AdMatcher? = { n
             "com.amazon.firetv.youtube"
         )
 
+        const val PRIME_VIDEO_PACKAGE = "com.amazon.amazonvideo.livingroom"
+
+        const val REASON_PRIME_AD = "Prime Video ad (no seek, speed 0)"
         const val REASON_SEEK_DISABLED = "seek disabled mid-playback"
         const val REASON_PRE_ROLL = "pre-roll (finite item, no seek)"
         const val REASON_PRE_ROLL_UNTITLED = "pre-roll (untitled, no seek)"

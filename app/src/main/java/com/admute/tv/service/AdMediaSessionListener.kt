@@ -163,7 +163,8 @@ class AdMediaSessionListener : NotificationListenerService() {
                 ?: metadata?.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE),
             subtitle = metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST)
                 ?: metadata?.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE),
-            timestampMs = SystemClock.elapsedRealtime()
+            timestampMs = SystemClock.elapsedRealtime(),
+            playbackSpeed = state?.playbackSpeed ?: 1f
         )
     }
 
